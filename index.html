@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FilaFácil - Gestão de Filas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* --- ESTILOS ORIGINAIS SOFISTICADOS --- */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07101f;--surface:#0d1e35;--surface2:#122540;--border:rgba(0,210,200,.13);--border2:rgba(0,210,200,.28);
+  --teal:#00c8c0;--teal2:#00eee4;--teal-bg:rgba(0,200,192,.1);
+  --green:#00d084;--green-bg:rgba(0,208,132,.1);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,.1);
+  --red:#ff4060;--red-bg:rgba(255,64,96,.1);
+  --text:#ddeef6;--text2:#6a9ab5;--text3:#2d5470;
+  --r:14px;--r2:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--surface2);border:1px solid var(--border2);color:#fff;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.app{display:none;flex-direction:column;min-height:100vh}
+.app.active{display:flex}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0}
+.tb{display:flex;align-items:center;gap:10px;padding:12px 18px;max-width:860px;margin:0 auto;width:100%}
+.tb-brand{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:#fff;flex:1}
+.tb-brand span{color:var(--teal)}
+.chip{display:flex;flex-direction:column;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px;min-width:36px}
+.chip .n{font-size:13px;font-weight:700;line-height:1;color:var(--teal)}
+.chip .l{font-size:8px;color:var(--text3);text-transform:uppercase}
+.tb-exit{background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:6px 11px;font-size:11px;cursor:pointer;transition:all .2s}
+.tabnav{background:var(--bg);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabnav-inner{display:flex;max-width:860px;margin:0 auto;width:100%;padding:0 4px}
+.tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);font-size:13px;font-weight:500;padding:13px 18px;cursor:pointer;white-space:nowrap;transition:all .18s}
+.tab.on{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+.page{display:none;padding:24px 18px;max-width:860px;margin:0 auto;width:100%;animation:fadeUp .22s ease}
+.page.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* --- LANDING --- */
+#land{background:radial-gradient(ellipse at 40% 0%,#0a2a45 0%,var(--bg) 65%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center}
+.land-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;line-height:1;margin-bottom:8px;background:linear-gradient(130deg,#fff 0%,var(--teal2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.land-desc{font-size:14px;color:var(--text2);margin-bottom:44px}
+.land-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+.land-btn{border-radius:18px;padding:20px;cursor:pointer;border:1px solid var(--border2);background:rgba(255,255,255,0.03);text-align:left;display:flex;align-items:center;gap:16px;color:#fff;transition:0.2s}
+.land-btn:active{transform: scale(0.98)}
+.lb-ico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(0,200,192,0.1);border:1px solid rgba(0,200,192,0.2)}
+
+/* --- AUTH & STEPS --- */
+.auth-head{background:var(--surface);border-bottom:1px solid var(--border);padding:22px 20px 28px;text-align:center}
+.auth-h{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.auth-s{font-size:13px;color:var(--text2)}
+.auth-body{flex:1;padding:24px 20px;max-width:480px;width:100%;margin:0 auto}
+.spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.sc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:18px 12px;cursor:pointer;text-align:center;transition:all .18s;color:#fff}
+.sc:active{transform:scale(.97)}
+.step-bar{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 30px auto;max-width:280px}
+.step-item{display:flex;align-items:center;justify-content:center;}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step-dot.active{background:var(--teal);color:var(--bg)}
+.step-dot.idle{background:var(--surface);border:1px solid var(--border);color:var(--text3)} 
+.step-line{flex:1;height:1px;background:var(--border);margin:0 12px}
+
+
+
+
+
+/* --- FORMS --- */
+.fi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;font-size:14px;color:var(--text);width:100%;margin-bottom:16px;outline:none;display:block;font-family:inherit;transition: border-color 0.2s;}
+.fi:focus{border-color:var(--teal); box-shadow: 0 0 10px rgba(0,200,192,0.1);}
+.btn{border:none;border-radius:var(--r2);padding:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;transition: .2s}
+.btn-t{background:var(--teal);color:var(--bg)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);margin-top:10px}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text);transition:0.2s}
+.btn-outline:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.3)}
+
+/* --- CARDS & TRIAGEM --- */
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;padding:16px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.qcard.E{border-left:4px solid var(--red)}
+.qcard.U{border-left:4px solid var(--amber)}
+.qcard.N{border-left:4px solid var(--green)}
+.qcard.T{border-left:4px solid var(--text2)}
+
+.ptag{font-size:9px;font-weight:700;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+.ptag.E{background:var(--red-bg);color:var(--red)}
+.ptag.U{background:var(--amber-bg);color:var(--amber)}
+.ptag.N{background:var(--green-bg);color:var(--green)}
+.ptag.T{background:rgba(255,255,255,0.1);color:#fff}
+
+.insvc-bar{background:rgba(0,200,192,0.1);border:1px solid var(--teal);border-radius:var(--r);padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:16px}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--teal);animation:pulse 1.5s infinite;flex-shrink:0}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,200,192,0.4)}70%{box-shadow:0 0 0 10px rgba(0,200,192,0)}100%{box-shadow:0 0 0 0 rgba(0,200,192,0)}}
+
+/* SELETOR MANUAL DE TRIAGEM */
+.triage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.triage-btn { border: 1px solid var(--border); background: var(--surface2); padding: 12px 5px; border-radius: 8px; color: var(--text2); font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.triage-btn.N.on { background: var(--green-bg); border-color: var(--green); color: var(--green); box-shadow: 0 0 15px rgba(0,208,132,0.2); }
+.triage-btn.U.on { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); box-shadow: 0 0 15px rgba(245,166,35,0.2); }
+.triage-btn.E.on { background: var(--red-bg); border-color: var(--red); color: var(--red); box-shadow: 0 0 15px rgba(255,64,96,0.2); }
+
+/* --- TABS --- */
+.auth-tabs{display:flex;background:var(--surface2);padding:4px;border-radius:10px;margin-bottom:20px;gap:4px}
+.atab{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;border-radius:8px;color:var(--text3);transition:0.2s}
+.atab.on{background:var(--teal);color:var(--bg)}
+
+/* -----------------------------------------------------------
+   FIX 1: TELA DA SENHA — TOKEN CENTRALIZADO E SEM CORTE
+   Removido white-space:nowrap, font-size reduzido para caber
+   ----------------------------------------------------------- */
+#tok-screen{background: radial-gradient(ellipse at top, var(--surface2) 0%, var(--bg) 80%);}
+.token-card {background: var(--surface); border: 1px solid var(--border2); border-radius: 24px; padding: 40px 30px; width: 100%; max-width: 360px; box-shadow: 0 24px 48px rgba(0,0,0,0.4); margin-bottom: 30px; position: relative; overflow: hidden; text-align: center;}
+.token-card::before {content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--teal2));}
+.token-label {font-size: 14px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+.token-doc {font-size: 12px; color: var(--teal); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px;}
+
+/* FIX: font-size menor + sem nowrap + overflow hidden + text-align center */
+.token-number {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(48px, 15vw, 72px); /* responsivo: nunca estoura o card */
+  font-weight: 800;
+  line-height: 1;
+  margin: 15px 0 20px;
+  white-space: normal;       /* FIX: era nowrap, agora quebra se precisar */
+  overflow: hidden;
+  text-align: center;        /* FIX: garante centralização */
+  letter-spacing: -1px;
+}
+.token-number.E { color: var(--red); text-shadow: 0 0 30px rgba(255, 64, 96, 0.4); }
+.token-number.U { color: var(--amber); text-shadow: 0 0 30px rgba(245, 166, 35, 0.4); }
+.token-number.N { color: var(--green); text-shadow: 0 0 30px rgba(0, 208, 132, 0.4); }
+.token-number.T { color: var(--text); text-shadow: none; }
+
+.token-patient {font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: capitalize;}
+.token-divider {height: 1px; background: rgba(255,255,255,0.08); margin: 25px 0; width: 100%;}
+.token-status {background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255,255,255,0.05); padding: 18px; border-radius: 14px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px;}
+.tok-waiting { color: var(--text); }
+.tok-calling { color: var(--green); font-weight: bold; background: var(--green-bg); border-color: var(--green); }
+
+#loading-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--teal);font-weight:bold;font-family:Syne;gap:15px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast-el"></div>
+
+<!-- LOADING -->
+<div id="loading-screen">
+    <div style="font-size:24px; letter-spacing:2px">FILAFÁCIL</div>
+    <div style="font-size:10px; opacity:0.5; font-weight:normal">CONECTANDO...</div>
+</div>
+
+<!-- LANDING -->
+<div id="land" style="display:none">
+  <div class="land-logo" style="margin-bottom:20px">
+      <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" width="68" height="68">
+        <circle cx="34" cy="34" r="34" fill="url(#lg1)"/>
+        <path d="M20 34h28M34 20v28" stroke="#07101f" stroke-width="5" stroke-linecap="round"/>
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="68" y2="68"><stop stop-color="#00c8c0"/><stop offset="1" stop-color="#00eee4"/></linearGradient></defs>
+      </svg>
+  </div>
+  <div class="land-title">FilaFácil</div>
+  <div class="land-desc">Gestão inteligente de atendimento</div>
+  <div class="land-btns">
+    
+    <button class="land-btn" onclick="iniciarFluxoPaciente()">
+      <div class="lb-ico" style="background:rgba(255, 255, 255, 0.05); border-color:rgba(255, 255, 255, 0.1)">📱</div>
+      <div><div style="font-weight:700">Sou Paciente</div><div style="font-size:12px;opacity:0.7">Solicitar atendimento e senha</div></div>
+    </button>
+
+    <button class="land-btn" onclick="show('nurse-auth')">
+      <div class="lb-ico" style="background:rgba(0, 208, 132, 0.1); border-color:rgba(0, 208, 132, 0.2)">🩺</div>
+      <div><div style="font-weight:700">Enfermagem (Triagem)</div><div style="font-size:12px;opacity:0.7">Classificar risco de pacientes</div></div>
+    </button>
+    
+    <button class="land-btn" onclick="show('doc-auth')">
+      <div class="lb-ico">👨‍⚕️</div>
+      <div><div style="font-weight:700">Sou Médico</div><div style="font-size:12px;opacity:0.7">Acessar consultório</div></div>
+    </button>
+    
+  </div>
+</div>
+
+<!-- PACIENTE AUTH & FLUXO -->
+<div id="pac-auth" style="display:none; flex-direction:column; min-height:100vh">
+    <div class="auth-head"><div class="auth-h">Seus Dados</div><div class="auth-s">Para solicitar sua ficha</div></div>
+    <div class="auth-body" style="margin-top: 20px;">
+        <input id="pr-nome" class="fi" placeholder="Seu Nome Completo">
+        <input id="pr-idade" class="fi" type="number" placeholder="Sua Idade">
+        <input id="pr-email" class="fi" placeholder="Seu E-mail">
+        <button class="btn btn-t" style="margin-top: 20px;" onclick="salvarPacienteLocal()">Continuar para Especialidades</button>
+        <button class="btn btn-ghost" onclick="show('land')">← Voltar</button>
+    </div>
+</div>
+
+<div id="pac-spec" style="display:none; flex-direction:column; min-height:100vh">
+  <div class="auth-head">
+      <div class="auth-h" id="pac-welcome">Olá, Paciente</div>
+      <div class="auth-s" id="step-txt">Selecione a especialidade</div>
+  </div>
+  <div class="auth-body">
+    <div class="step-bar">
+        <div class="step-item"><div class="step-dot active" id="sd0">1</div></div>
+        <div class="step-line"></div>
+        <div class="step-item"><div class="step-dot idle" id="sd1">2</div></div>
+        <div class="step-line"></div>
+        <div class="step-item"><div class="step-dot idle" id="sd2">3</div></div>
+    </div>
+
+    <div id="p-step-1" class="spec-grid"></div>
+
+    <div id="p-step-2" style="display:none">
+        <div id="doc-list" style="margin-bottom:20px"></div>
+        <button class="btn btn-ghost" onclick="setStep(1)">← Voltar</button>
+    </div>
+
+    <div id="p-step-3" style="display:none">
+        <div style="font-weight:600; color:#fff; margin-bottom:10px; text-align:center; font-size: 16px;">
+            Tudo pronto para solicitar seu atendimento!
+        </div>
+        <div style="font-size:13px; color:var(--text2); margin-bottom:24px; text-align:center; line-height:1.4;">
+            Você receberá uma <b>Senha Inicial</b>. <br><br>
+            Aguarde ser chamado pela equipe de Enfermagem, que avaliará seus sintomas e definirá a sua prioridade correta para o médico.
+        </div>
+        
+        <button class="btn btn-t" onclick="executarEntradaFila()">Confirmar e Gerar Senha</button>
+        <button class="btn btn-ghost" onclick="setStep(2)">← Voltar</button>
+    </div>
+    
+    <button class="btn btn-outline" style="margin-top:40px; font-size:12px; padding:10px;" onclick="sairContaPaciente()">Sair da Conta (Trocar Usuário)</button>
+  </div>
+</div>
+
+<!-- TELA DA SENHA DO PACIENTE -->
+<div id="tok-screen" style="display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; min-height:100vh">
+    <div class="token-card">
+        <div class="token-label">Sua Senha</div>
+        <div class="token-doc" id="tok-doc">---</div>
+        
+        <div style="margin-top: 15px;">
+            <span id="tok-ptag" class="ptag" style="padding: 6px 12px; font-size: 11px;">---</span>
+        </div>
+        
+        <div class="token-number" id="tok-id">000</div>
+        
+        <div class="token-patient">
+            <span style="opacity: 0.5; font-size: 14px;">👤</span>
+            <span id="tok-name">---</span>
+        </div>
+        <div class="token-divider"></div>
+        <div id="tok-pos" class="token-status tok-waiting">
+            <div class="pulse" style="background:var(--text2); animation:none; box-shadow:none"></div>
+            Carregando posição...
+        </div>
+    </div>
+    <button class="btn btn-outline" style="width:100%; max-width:360px; padding: 16px;" onclick="sairDaFila()">
+        Voltar ao Início
+    </button>
+</div>
+
+<!-- ENFERMAGEM LOGIN -->
+<div id="nurse-auth" style="display:none; flex-direction:column; min-height:100vh">
+    <div class="auth-head"><div class="auth-h">Enfermagem</div><div class="auth-s">Login exclusivo para triagem</div></div>
+    <div class="auth-body">
+        <input id="n-email" class="fi" placeholder="E-mail profissional (ou COREN)">
+        <input id="n-pwd" class="fi" type="password" placeholder="Senha">
+        <button class="btn btn-t" onclick="nurseLogin()">Acessar Triagem</button>
+        <button class="btn btn-ghost" onclick="show('land')">← Voltar</button>
+    </div>
+</div>
+
+<div id="nurse-app" class="app">
+  <div class="topbar">
+    <div class="tb">
+      <div class="tb-brand" style="color:var(--green)">Fila<span>Fácil</span> <small style="color:#fff">Triagem</small></div>
+      <button class="tb-exit" onclick="show('land')">Sair</button>
+    </div>
+  </div>
+  
+  <div class="page-wrap">
+    <div class="page on" id="np0">
+        <div style="font-weight:700; margin-bottom:16px; color:#fff">Aguardando Triagem</div>
+        <div id="nurse-q-list"></div>
+    </div>
+    
+    <div class="page" id="np-triage" style="display:none;">
+        <div style="font-weight:700; color:#fff; margin-bottom:4px; font-size:16px;">Avaliação do Paciente</div>
+        <div style="font-size:15px; color:var(--teal); font-weight:bold" id="tr-pat-name">---</div>
+        <div style="font-size:12px; color:var(--text2); margin-bottom:20px;" id="tr-doc-name">---</div>
+        
+        <textarea id="tr-sym" class="fi" style="height:120px" placeholder="Descreva os sintomas relatados pelo paciente aqui..."></textarea>
+        
+        <div style="margin-bottom:10px; color:#fff; font-weight:700; font-size:13px">Classificação de Risco</div>
+        <div class="triage-grid">
+            <div class="triage-btn N" id="btn-tr-N" onclick="setTriageForm('N')"><span style="font-size:18px">🟢</span> Normal</div>
+            <div class="triage-btn U" id="btn-tr-U" onclick="setTriageForm('U')"><span style="font-size:18px">🟡</span> Urgente</div>
+            <div class="triage-btn E" id="btn-tr-E" onclick="setTriageForm('E')"><span style="font-size:18px">🔴</span> Emergência</div>
+        </div>
+        
+        <button class="btn btn-t" onclick="salvarTriagemEnfermagem()" style="margin-top:10px;">Concluir e Enviar ao Médico</button>
+        <button class="btn btn-ghost" onclick="fecharTriageForm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MÉDICO AUTH E APP -->
+<div id="doc-auth" style="display:none; flex-direction:column; min-height:100vh">
+    <div class="auth-head"><div class="auth-h">Área Médica</div><div class="auth-s">Acesso restrito aos profissionais</div></div>
+    <div class="auth-body">
+        <div id="f-login">
+            <input id="l-email" class="fi" placeholder="E-mail profissional">
+            <input id="l-pwd" class="fi" type="password" placeholder="Senha">
+            <button class="btn btn-t" onclick="docLogin()">Acessar Consultório</button>
+        </div>
+        <button class="btn btn-ghost" onclick="show('land')">← Voltar</button>
+    </div>
+</div>
+
+<div id="doc-app" class="app">
+  <div class="topbar">
+    <div class="tb">
+      <div class="tb-brand">Fila<span>Fácil</span></div>
+      <div class="chip"><span class="n" id="c-wait">0</span><span class="l">Fila</span></div>
+      <button class="tb-exit" onclick="show('land')">Sair</button>
+    </div>
+    <div class="tabnav"><div class="tabnav-inner">
+        <button class="tab on" id="tab0" onclick="goTab(0)">Painel Geral</button>
+        <button class="tab" id="tab1" onclick="goTab(1)">+ Novo Paciente</button>
+    </div></div>
+  </div>
+  
+  <div class="page-wrap">
+    <div class="page on" id="p0"></div>
+    <div class="page" id="p1">
+        <div style="font-weight:700; margin-bottom:16px; color:#fff">Adicionar Paciente Manualmente</div>
+        <input id="m-nome" class="fi" placeholder="Nome do Paciente">
+        <input id="m-idade" class="fi" type="number" placeholder="Idade">
+        <textarea id="m-sint" class="fi" style="height:100px" placeholder="Sintomas..."></textarea>
+        
+        <div style="margin-bottom:10px; margin-top:20px; color:#fff; font-weight:700; font-size:13px">Classificação de Risco</div>
+        <div class="triage-grid">
+            <div class="triage-btn N" id="btn-doc-N" onclick="setTriageDoc('N')"><span style="font-size:18px">🟢</span> Normal</div>
+            <div class="triage-btn U" id="btn-doc-U" onclick="setTriageDoc('U')"><span style="font-size:18px">🟡</span> Urgente</div>
+            <div class="triage-btn E" id="btn-doc-E" onclick="setTriageDoc('E')"><span style="font-size:18px">🔴</span> Emergência</div>
+        </div>
+        
+        <button class="btn btn-t" onclick="manualReg()" style="margin-top:10px;">Adicionar à Fila</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPA_URL = 'https://jgxfglqkfmgasutkqhpw.supabase.co'; 
+const SUPA_KEY = 'sb_publishable_S0lYYvxyz6Tl_7GJearCRA_HasYaxP7';
+const { createClient } = supabase;
+const sb = createClient(SUPA_URL, SUPA_KEY);
+
+const SPECS = [
+    {id:'cg', n:'Clínica Geral', ic:'🩺'}, {id:'ped', n:'Pediatria', ic:'👶'}, 
+    {id:'card', n:'Cardiologia', ic:'❤️'}, {id:'ort', n:'Ortopedia', ic:'🦴'},
+    {id:'gin', n:'Ginecologia', ic:'👩‍⚕️'}, {id:'neur', n:'Neurologia', ic:'🧠'},
+    {id:'derm', n:'Dermatologia', ic:'✨'}, {id:'urg', n:'Urgência', ic:'🚑'}
+];
+
+let curDoc=null, curNurse=null, curPac=null, selDocId=null, selDocName=null, myQueue=[];
+let pacChannel = null, docChannel = null, nurseChannel = null;
+let currentTriage = null; 
+let triagingPatientId = null;
+
+function toast(m){const el=document.getElementById('toast-el');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000)}
+
+function show(id){
+    document.querySelectorAll('body > div:not(.toast):not(#loading-screen)').forEach(d=>d.style.display='none');
+    const el=document.getElementById(id);
+    if(id==='doc-app' || id==='nurse-app') el.classList.add('active');
+    el.style.display='flex';
+    if(id==='pac-spec') setStep(1);
+}
+
+function sairDaFila(){
+    if(pacChannel) { sb.removeChannel(pacChannel); pacChannel = null; }
+    show('land');
+}
+
+function obterDadosTriagem(letra) {
+    if(letra === 'E') return { p: 'EMERGÊNCIA', k: 'E', l: 1 };
+    if(letra === 'U') return { p: 'URGENTE', k: 'U', l: 2 };
+    return { p: 'NORMAL', k: 'N', l: 3 };
+}
+
+/* FLUXO 1: PACIENTE */
+function iniciarFluxoPaciente(){
+    const savedPac = localStorage.getItem('filafacil_paciente');
+    if(savedPac) {
+        curPac = JSON.parse(savedPac);
+        document.getElementById('pac-welcome').textContent = `Olá, ${curPac.name.split(' ')[0]}`;
+        show('pac-spec');
+    } else {
+        show('pac-auth');
+    }
+}
+
+function salvarPacienteLocal(){
+    const name=document.getElementById('pr-nome').value.trim();
+    const age=document.getElementById('pr-idade').value.trim();
+    const email=document.getElementById('pr-email').value.trim();
+    if(!name || !age || !email) return toast('Preencha todos os campos!');
+    
+    curPac = { name, age: parseInt(age), email };
+    localStorage.setItem('filafacil_paciente', JSON.stringify(curPac));
+    document.getElementById('pac-welcome').textContent = `Olá, ${curPac.name.split(' ')[0]}`;
+    show('pac-spec');
+}
+
+function sairContaPaciente(){
+    localStorage.removeItem('filafacil_paciente'); curPac = null;
+    document.getElementById('pr-nome').value = ''; document.getElementById('pr-idade').value = ''; document.getElementById('pr-email').value = '';
+    show('land'); toast('Conta desconectada.');
+}
+
+function setStep(n){
+    document.getElementById('p-step-1').style.display=n===1?'grid':'none';
+    document.getElementById('p-step-2').style.display=n===2?'block':'none';
+    document.getElementById('p-step-3').style.display=n===3?'block':'none';
+    document.getElementById('step-txt').textContent=n===1?'Selecione a especialidade':n===2?'Escolha o médico':'Confirmação';
+    for(let i=0; i<3; i++) document.getElementById('sd'+i).className='step-dot '+(i+1===n?'active':'idle');
+}
+
+function renderSpecs(){
+    document.getElementById('p-step-1').innerHTML=SPECS.map(s=>`<div class="sc" onclick="pickSpec('${s.id}')"><div style="font-size:24px">${s.ic}</div><div style="font-weight:700; font-size:12px">${s.n}</div></div>`).join('');
+}
+
+async function pickSpec(id){
+    const {data}=await sb.from('doctors').select('*').eq('spec_id', id).eq('active', true);
+    const list = document.getElementById('doc-list');
+    list.innerHTML = data && data.length ? data.map(d=>`
+        <div class="qcard" style="cursor:pointer; margin-bottom:12px" onclick="pickDoc('${d.id}', '${d.name}')">
+            <div><b>${d.name}</b><br><small style="opacity:0.6">${d.crm}</small></div><div style="color:var(--teal)">Selecionar →</div>
+        </div>
+    `).join('') : '<div style="text-align:center; opacity:0.5; padding:40px">Nenhum médico disponível.</div>';
+    setStep(2);
+}
+
+function pickDoc(id, name){ selDocId = id; selDocName = name; setStep(3); }
+
+async function executarEntradaFila(){
+    const {data, error}=await sb.from('queue').insert({
+        doc_id: selDocId, name: curPac.name, age: curPac.age, 
+        sym: 'Aguardando avaliação da enfermagem...', 
+        priority: 'AGUARDANDO TRIAGEM', kind: 'N', level: 3, status: 'waiting'
+    }).select().single();
+    
+    if(error) return toast('Erro ao entrar na fila.');
+    showTok(data);
+}
+
+async function showTok(p){
+    show('tok-screen');
+    document.getElementById('tok-name').textContent = p.name;
+    document.getElementById('tok-doc').innerHTML = `Atendimento com: <br><span style="color:#fff; font-size:14px">${selDocName || 'Médico'}</span>`;
+    
+    const isUntriaged = p.priority === 'AGUARDANDO TRIAGEM';
+    const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
+    
+    const { count, error } = await sb.from('queue')
+        .select('id', { count: 'exact', head: true })
+        .eq('doc_id', p.doc_id)
+        .eq('kind', p.kind)
+        .gte('created_at', startOfDay.toISOString())
+        .lte('id', p.id);
+        
+    let numSequential = error ? 1 : (count || 1);
+    
+    const tokEl = document.getElementById('tok-id');
+    const ptagEl = document.getElementById('tok-ptag');
+
+    if (isUntriaged) {
+        tokEl.textContent = `T-${numSequential.toString().padStart(3,'0')}`;
+        tokEl.className = 'token-number T'; 
+        ptagEl.textContent = 'AGUARDANDO TRIAGEM';
+        ptagEl.className = 'ptag T';
+    } else {
+        tokEl.textContent = `${p.kind}-${numSequential.toString().padStart(3,'0')}`;
+        tokEl.className = `token-number ${p.kind}`; 
+        ptagEl.textContent = p.priority;
+        ptagEl.className = `ptag ${p.kind}`;
+    }
+
+    trackPos(p.id, p.doc_id);
+
+    if(pacChannel) sb.removeChannel(pacChannel);
+    pacChannel = sb.channel('pac-q').on('postgres_changes', { event: '*', schema: 'public', table: 'queue', filter: `id=eq.${p.id}` }, (payload) => {
+        showTok(payload.new);
+    }).subscribe();
+}
+
+async function trackPos(id, docId){
+    const {data, error} = await sb.from('queue').select('id, status, priority').eq('doc_id', docId).in('status', ['waiting', 'calling'])
+        .order('level', { ascending: true }).order('created_at', { ascending: true }).order('id', { ascending: true });
+
+    if(error) return;
+    const idx = data.findIndex(x => x.id === id);
+    const me = data.find(x => x.id === id);
+    const el = document.getElementById('tok-pos');
+    
+    if(!me){ 
+        el.className = 'token-status tok-waiting'; el.innerHTML = '✅ Atendimento Concluído!'; 
+        if(pacChannel) { sb.removeChannel(pacChannel); pacChannel = null; } 
+        return; 
+    }
+    
+    if (me.priority === 'AGUARDANDO TRIAGEM') {
+        el.className = 'token-status tok-waiting';
+        el.innerHTML = '🩺 Aguarde o chamado para a sala de Triagem.';
+    } else if(me.status === 'calling'){
+        el.className = 'token-status tok-calling'; 
+        el.innerHTML = '<div class="pulse"></div> É A SUA VEZ! VÁ AO CONSULTÓRIO.';
+    } else {
+        el.className = 'token-status tok-waiting';
+        el.innerHTML = idx === 0 ? '⏱️ Você é o próximo! Prepare-se.' : `⏱️ Existem <b>${idx}</b> ${idx===1?'pessoa':'pessoas'} aguardando o médico antes de você.`;
+    }
+}
+
+/* FLUXO 2: ENFERMAGEM */
+async function nurseLogin(){
+    const em=document.getElementById('n-email').value, pw=document.getElementById('n-pwd').value;
+    const {data, error}=await sb.from('nurses').select('*').eq('email',em).eq('pwd',pw).eq('active', true).maybeSingle();
+    
+    if(error||!data) return toast('Acesso Negado. Credenciais de enfermagem inválidas.');
+    
+    curNurse=data; 
+    show('nurse-app'); 
+    loadNurseQueue();
+    
+    if(nurseChannel) sb.removeChannel(nurseChannel);
+    nurseChannel = sb.channel('nurse-q').on('postgres_changes',{event:'*',schema:'public',table:'queue'},()=>loadNurseQueue()).subscribe();
+}
+
+async function loadNurseQueue() {
+    const {data} = await sb.from('v_queue_full')
+        .select('*')
+        .eq('status', 'waiting')
+        .eq('priority', 'AGUARDANDO TRIAGEM')
+        .order('created_at', {ascending: true});
+        
+    const listDiv = document.getElementById('nurse-q-list');
+    
+    if(!data || data.length === 0) {
+        listDiv.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text2); font-size: 14px; background: rgba(255,255,255,0.02); border-radius: var(--r); border:1px solid rgba(255,255,255,0.05);">Nenhum paciente aguardando triagem no momento.</div>`;
+        return;
+    }
+    
+    listDiv.innerHTML = data.map(p => `
+        <div class="qcard T" style="padding-left:12px;">
+            <div>
+                <b style="font-size:16px; color:#fff;">${p.patient_name}</b> <span style="color:var(--text2); font-size:12px;">(${p.age} anos)</span><br>
+                <small style="color:var(--teal)">Para: ${p.doc_name}</small>
+            </div>
+            <button class="btn btn-t" style="width:auto; padding:8px 16px; font-size:12px;" onclick="abrirFormularioTriagem(${p.id}, '${p.patient_name}', '${p.doc_name}')">
+                Triar Paciente →
+            </button>
+        </div>
+    `).join('');
+}
+
+function abrirFormularioTriagem(id, patName, docName) {
+    triagingPatientId = id;
+    document.getElementById('tr-pat-name').textContent = patName;
+    document.getElementById('tr-doc-name').textContent = "Médico destino: " + docName;
+    document.getElementById('tr-sym').value = '';
+    setTriageForm(null);
+    document.getElementById('np0').classList.remove('on');
+    document.getElementById('np-triage').style.display = 'block';
+}
+
+function fecharTriageForm() {
+    document.getElementById('np-triage').style.display = 'none';
+    document.getElementById('np0').classList.add('on');
+}
+
+function setTriageForm(letra) {
+    currentTriage = letra;
+    document.querySelectorAll('#np-triage .triage-btn').forEach(btn => btn.classList.remove('on'));
+    if(letra) document.getElementById('btn-tr-' + letra).classList.add('on');
+}
+
+async function salvarTriagemEnfermagem() {
+    const sym = document.getElementById('tr-sym').value.trim();
+    if(!sym) return toast('Preencha os sintomas relatados pelo paciente.');
+    if(!currentTriage) return toast('Selecione a classificação de risco!');
+    
+    const tr = obterDadosTriagem(currentTriage);
+    
+    const {error} = await sb.from('queue').update({
+        sym: sym, priority: tr.p, kind: tr.k, level: tr.l, nurse_id: curNurse.id
+    }).eq('id', triagingPatientId);
+    
+    if(error) return toast('Erro ao salvar triagem.');
+    
+    toast('✅ Triagem salva! Paciente encaminhado.');
+    fecharTriageForm();
+}
+
+/* FLUXO 3: MÉDICO */
+async function docLogin(){
+    const em=document.getElementById('l-email').value, pw=document.getElementById('l-pwd').value;
+    const {data, error}=await sb.from('doctors').select('*').eq('email',em).eq('pwd',pw).eq('active', true).maybeSingle();
+    
+    if(error||!data) return toast('Acesso Negado. E-mail ou senha inválidos.');
+    
+    curDoc=data; 
+    setTriageDoc(null);
+    show('doc-app'); 
+    loadQueue();
+    
+    if(docChannel) sb.removeChannel(docChannel);
+    docChannel = sb.channel('doc-q').on('postgres_changes',{event:'*',schema:'public',table:'queue'},()=>loadQueue()).subscribe();
+}
+
+async function loadQueue(){
+    if(!curDoc) return;
+    
+    const {data}=await sb.from('queue').select('*')
+        .eq('doc_id',curDoc.id)
+        .neq('status','done')
+        .neq('priority', 'AGUARDANDO TRIAGEM')
+        .order('level').order('created_at').order('id');
+    
+    myQueue = data.filter(p=>p.status==='waiting');
+    const active = data.find(p=>p.status==='calling');
+    document.getElementById('c-wait').textContent = myQueue.length;
+    
+    let html = active ? `
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 12px; color: var(--text2); font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Em Atendimento</div>
+            <div class="insvc-bar">
+                <div class="pulse"></div>
+                <div style="flex:1">
+                    <div style="font-size:18px; font-weight:bold; color:#fff; margin-bottom:4px;">${active.name}</div>
+                    <div style="font-size:13px; color:var(--text2);">${active.sym}</div>
+                </div>
+            </div>
+            <textarea id="obs-input" class="fi" style="height:90px; background:rgba(0,0,0,0.2); margin-bottom:15px; border-color:var(--border2); font-size:13px;" placeholder="Adicionar observações do prontuário (Opcional)..."></textarea>
+            <button class="btn btn-t" onclick="finish('${active.id}')" style="background:var(--red); box-shadow: 0 4px 15px rgba(255,64,96,0.3);">✅ Salvar e Finalizar Atendimento</button>
+        </div>` : `
+        <div style="margin-bottom: 30px; text-align: center; background: var(--surface); padding: 30px 20px; border-radius: var(--r); border: 1px dashed var(--border2);">
+            <div style="font-size:32px; margin-bottom:12px;">☕</div><div style="color: var(--text2); font-weight: 500; margin-bottom: 20px;">Nenhum atendimento ocorrendo.</div>
+            <button class="btn btn-t" onclick="callNext()" ${!myQueue.length ? 'disabled style="opacity:0.4"' : ''}>🔔 Chamar Próximo da Fila</button>
+        </div>`;
+
+    html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;"><div style="font-size: 12px; color: var(--text2); font-weight: bold; text-transform: uppercase;">Fila de Espera (Triados)</div><div style="font-size: 12px; color: var(--text2);">${myQueue.length} ${myQueue.length===1?'paciente':'pacientes'}</div></div>`;
+
+    html += myQueue.length > 0 ? myQueue.map((p, index) => `
+        <div class="qcard ${p.kind}" style="padding-left:12px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; color:var(--text2); flex-shrink:0;">${index + 1}</div>
+                <div><b style="font-size:15px; color:#fff;">${p.name}</b><br><small style="color:var(--text2);">${p.sym}</small></div>
+            </div>
+            <span class="ptag ${p.kind}">${p.priority}</span>
+        </div>`).join('') : `<div style="text-align:center; padding: 24px; color: var(--text2); font-size: 14px; background: rgba(255,255,255,0.02); border-radius: var(--r); border:1px solid rgba(255,255,255,0.05);">A fila está vazia.</div>`;
+
+    document.getElementById('p0').innerHTML = html;
+}
+
+async function callNext(){ 
+    if(!myQueue.length) return;
+    const {error} = await sb.from('queue').update({status:'calling'}).eq('id', myQueue[0].id); 
+    if(error) toast('Erro ao chamar paciente: Você precisa finalizar o atual.');
+}
+
+/*
+ * FIX 2: SALVAR E FINALIZAR — bug corrigido
+ * Problema original: goTab(0) era chamado imediatamente após o update,
+ * mas o realtime ainda não tinha disparado. A query de loadQueue() rodava
+ * antes do banco confirmar o status='done', então o paciente reaparecia
+ * como "calling" por um momento e depois sumia de forma inconsistente.
+ *
+ * Correção: chamamos loadQueue() diretamente (sem depender do realtime)
+ * após uma pausa de 300ms para garantir que o banco já processou o update.
+ * O goTab(0) é substituído por uma troca de tab manual + loadQueue com delay.
+ */
+async function finish(id){ 
+    const obsElement = document.getElementById('obs-input');
+    const obs = obsElement ? obsElement.value : null;
+
+    // Desabilita o botão imediatamente para evitar duplo clique
+    const btn = document.querySelector(`button[onclick="finish('${id}')"]`);
+    if(btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
+
+    const {error} = await sb.from('queue').update({status:'done', obs: obs}).eq('id', id); 
+    if(error) {
+        if(btn) { btn.disabled = false; btn.innerHTML = '✅ Salvar e Finalizar Atendimento'; }
+        return toast('Erro ao salvar finalização.');
+    }
+
+    toast('✅ Atendimento finalizado!');
+
+    // Troca para a aba 0 — escopado ao doc-app para não afetar outras telas
+    const docApp = document.getElementById('doc-app');
+    docApp.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('on', idx === 0));
+    docApp.querySelectorAll('.page').forEach((p,idx) => p.classList.toggle('on', idx === 0));
+
+    // Aguarda 300ms para o Supabase confirmar antes de buscar novamente
+    setTimeout(() => loadQueue(), 300);
+}
+
+function setTriageDoc(letra) {
+    currentTriage = letra;
+    document.querySelectorAll('#p1 .triage-btn').forEach(btn => btn.classList.remove('on'));
+    if(letra) document.getElementById('btn-doc-' + letra).classList.add('on');
+}
+
+async function manualReg(){
+    const n=document.getElementById('m-nome').value.trim();
+    const a=document.getElementById('m-idade').value.trim();
+    const s=document.getElementById('m-sint').value.trim();
+    
+    if(!n||!a||!s) return toast('Preencha os dados do paciente.');
+    if(!currentTriage) return toast('Selecione a classificação de risco!');
+    
+    const tr = obterDadosTriagem(currentTriage);
+    
+    const {error} = await sb.from('queue').insert({
+        doc_id: curDoc.id, name: n, age: parseInt(a), sym: s, 
+        priority: tr.p, kind: tr.k, level: tr.l, status: 'waiting'
+    });
+    
+    if(error) return toast('Erro ao adicionar na fila.');
+    
+    document.getElementById('m-nome').value=''; document.getElementById('m-idade').value=''; document.getElementById('m-sint').value='';
+    setTriageDoc(null);
+    toast(`✅ Adicionado com prioridade ${tr.p}!`); goTab(0);
+}
+
+function goTab(i){
+    // Escopo apenas dentro do doc-app para não conflitar com .page de outras telas
+    const docApp = document.getElementById('doc-app');
+    docApp.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('on', idx===i));
+    docApp.querySelectorAll('.page').forEach((p,idx)=>p.classList.toggle('on', idx===i));
+    if(i===0) loadQueue();
+}
+
+window.onload=()=>{ renderSpecs(); setTimeout(()=> { document.getElementById('loading-screen').style.display='none'; show('land'); }, 800); };
+</script>
+</body>
+</html>
