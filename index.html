@@ -41,7 +41,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* --- LANDING --- */
 #land{background:radial-gradient(ellipse at 40% 0%,#0a2a45 0%,var(--bg) 65%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center}
 .land-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;line-height:1;margin-bottom:8px;background:linear-gradient(130deg,#fff 0%,var(--teal2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.land-desc{font-size:14px;color:var(--text2);margin-bottom:44px}
+.land-desc{font-size:14px;color:var(--text2);margin-bottom:24px}
 .land-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
 .land-btn{border-radius:18px;padding:20px;cursor:pointer;border:1px solid var(--border2);background:rgba(255,255,255,0.03);text-align:left;display:flex;align-items:center;gap:16px;color:#fff;transition:0.2s}
 .land-btn:active{transform: scale(0.98)}
@@ -65,10 +65,21 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* --- FORMS --- */
 .fi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;font-size:14px;color:var(--text);width:100%;margin-bottom:16px;outline:none;display:block;font-family:inherit;transition: border-color 0.2s;}
 .fi:focus{border-color:var(--teal); box-shadow: 0 0 10px rgba(0,200,192,0.1);}
+
+/* CORRIGE O FUNDO BRANCO DO PREENCHIMENTO AUTOMÁTICO DO NAVEGADOR */
+.fi:-webkit-autofill,
+.fi:-webkit-autofill:hover, 
+.fi:-webkit-autofill:focus, 
+.fi:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 40px var(--surface) inset !important;
+    -webkit-text-fill-color: var(--text) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
 .btn{border:none;border-radius:var(--r2);padding:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;transition: .2s}
 .btn-t{background:var(--teal);color:var(--bg)}
 .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);margin-top:10px}
-.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text);transition:0.2s}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text);transition:0.2s; cursor:pointer;}
 .btn-outline:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.3)}
 
 /* --- CARDS & TRIAGEM --- */
@@ -100,26 +111,21 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .atab{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;border-radius:8px;color:var(--text3);transition:0.2s}
 .atab.on{background:var(--teal);color:var(--bg)}
 
-/* -----------------------------------------------------------
-   FIX 1: TELA DA SENHA — TOKEN CENTRALIZADO E SEM CORTE
-   Removido white-space:nowrap, font-size reduzido para caber
-   ----------------------------------------------------------- */
+/* --- TELA DA SENHA --- */
 #tok-screen{background: radial-gradient(ellipse at top, var(--surface2) 0%, var(--bg) 80%);}
 .token-card {background: var(--surface); border: 1px solid var(--border2); border-radius: 24px; padding: 40px 30px; width: 100%; max-width: 360px; box-shadow: 0 24px 48px rgba(0,0,0,0.4); margin-bottom: 30px; position: relative; overflow: hidden; text-align: center;}
 .token-card::before {content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--teal2));}
 .token-label {font-size: 14px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
 .token-doc {font-size: 12px; color: var(--teal); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px;}
-
-/* FIX: font-size menor + sem nowrap + overflow hidden + text-align center */
 .token-number {
   font-family: 'Syne', sans-serif;
-  font-size: clamp(48px, 15vw, 72px); /* responsivo: nunca estoura o card */
+  font-size: clamp(48px, 15vw, 72px); 
   font-weight: 800;
   line-height: 1;
   margin: 15px 0 20px;
-  white-space: normal;       /* FIX: era nowrap, agora quebra se precisar */
+  white-space: normal;       
   overflow: hidden;
-  text-align: center;        /* FIX: garante centralização */
+  text-align: center;        
   letter-spacing: -1px;
 }
 .token-number.E { color: var(--red); text-shadow: 0 0 30px rgba(255, 64, 96, 0.4); }
@@ -148,7 +154,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 <!-- LANDING -->
 <div id="land" style="display:none">
-  <div class="land-logo" style="margin-bottom:20px">
+  <div class="land-logo" style="margin-bottom:15px">
       <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" width="68" height="68">
         <circle cx="34" cy="34" r="34" fill="url(#lg1)"/>
         <path d="M20 34h28M34 20v28" stroke="#07101f" stroke-width="5" stroke-linecap="round"/>
@@ -157,6 +163,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   </div>
   <div class="land-title">FilaFácil</div>
   <div class="land-desc">Gestão inteligente de atendimento</div>
+  
+  <!-- BOTÃO PARA MOSTRAR QR CODE -->
+  <button onclick="toggleQR(this)" class="btn-outline" style="padding: 8px 16px; border-radius: 20px; font-size: 12px; width: auto; margin-bottom: 20px;">
+      📷 Mostrar QR Code
+  </button>
+  
+  <!-- CONTAINER DO QR CODE (Oculto por padrão) -->
+  <div id="qr-container" style="display: none; background: #fff; padding: 14px; border-radius: 18px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0, 200, 192, 0.2); animation: fadeUp 0.3s ease;">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://wellingtonmaiconmelosan-debug.github.io/Filafacil-test/" alt="QR Code FilaFácil" style="display: block; width: 120px; height: 120px; border-radius: 8px;">
+      <div style="text-align: center; color: #07101f; font-size: 11px; font-weight: 800; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Acesse o App</div>
+  </div>
+
   <div class="land-btns">
     
     <button class="land-btn" onclick="iniciarFluxoPaciente()">
@@ -374,6 +392,18 @@ function show(id){
     if(id==='pac-spec') setStep(1);
 }
 
+// FUNÇÃO PARA MOSTRAR/OCULTAR QR CODE
+function toggleQR(btn) {
+    const qr = document.getElementById('qr-container');
+    if (qr.style.display === 'none') {
+        qr.style.display = 'inline-block';
+        btn.innerHTML = 'Ocultar QR Code';
+    } else {
+        qr.style.display = 'none';
+        btn.innerHTML = '📷 Mostrar QR Code';
+    }
+}
+
 function sairDaFila(){
     if(pacChannel) { sb.removeChannel(pacChannel); pacChannel = null; }
     show('land');
@@ -444,7 +474,7 @@ async function executarEntradaFila(){
     const {data, error}=await sb.from('queue').insert({
         doc_id: selDocId, name: curPac.name, age: curPac.age, 
         sym: 'Aguardando avaliação da enfermagem...', 
-        priority: 'AGUARDANDO TRIAGEM', kind: 'N', level: 3, status: 'waiting'
+        priority: 'AGUARDANDO TRIAGEM', kind: 'T', level: 4, status: 'waiting'
     }).select().single();
     
     if(error) return toast('Erro ao entrar na fila.');
@@ -457,16 +487,9 @@ async function showTok(p){
     document.getElementById('tok-doc').innerHTML = `Atendimento com: <br><span style="color:#fff; font-size:14px">${selDocName || 'Médico'}</span>`;
     
     const isUntriaged = p.priority === 'AGUARDANDO TRIAGEM';
-    const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
     
-    const { count, error } = await sb.from('queue')
-        .select('id', { count: 'exact', head: true })
-        .eq('doc_id', p.doc_id)
-        .eq('kind', p.kind)
-        .gte('created_at', startOfDay.toISOString())
-        .lte('id', p.id);
-        
-    let numSequential = error ? 1 : (count || 1);
+    let numSequential = p.id % 1000;
+    if(numSequential === 0) numSequential = 1000;
     
     const tokEl = document.getElementById('tok-id');
     const ptagEl = document.getElementById('tok-ptag');
@@ -665,22 +688,10 @@ async function callNext(){
     if(error) toast('Erro ao chamar paciente: Você precisa finalizar o atual.');
 }
 
-/*
- * FIX 2: SALVAR E FINALIZAR — bug corrigido
- * Problema original: goTab(0) era chamado imediatamente após o update,
- * mas o realtime ainda não tinha disparado. A query de loadQueue() rodava
- * antes do banco confirmar o status='done', então o paciente reaparecia
- * como "calling" por um momento e depois sumia de forma inconsistente.
- *
- * Correção: chamamos loadQueue() diretamente (sem depender do realtime)
- * após uma pausa de 300ms para garantir que o banco já processou o update.
- * O goTab(0) é substituído por uma troca de tab manual + loadQueue com delay.
- */
 async function finish(id){ 
     const obsElement = document.getElementById('obs-input');
     const obs = obsElement ? obsElement.value : null;
 
-    // Desabilita o botão imediatamente para evitar duplo clique
     const btn = document.querySelector(`button[onclick="finish('${id}')"]`);
     if(btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
 
@@ -692,12 +703,10 @@ async function finish(id){
 
     toast('✅ Atendimento finalizado!');
 
-    // Troca para a aba 0 — escopado ao doc-app para não afetar outras telas
     const docApp = document.getElementById('doc-app');
     docApp.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('on', idx === 0));
     docApp.querySelectorAll('.page').forEach((p,idx) => p.classList.toggle('on', idx === 0));
 
-    // Aguarda 300ms para o Supabase confirmar antes de buscar novamente
     setTimeout(() => loadQueue(), 300);
 }
 
@@ -730,19 +739,13 @@ async function manualReg(){
 }
 
 function goTab(i){
-    // Escopo apenas dentro do doc-app para não conflitar com .page de outras telas
     const docApp = document.getElementById('doc-app');
     docApp.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('on', idx===i));
     docApp.querySelectorAll('.page').forEach((p,idx)=>p.classList.toggle('on', idx===i));
     if(i===0) loadQueue();
 }
 
-
-
-
-
-
 window.onload=()=>{ renderSpecs(); setTimeout(()=> { document.getElementById('loading-screen').style.display='none'; show('land'); }, 800); };
 </script>
 </body>
-</html> 
+</html>
