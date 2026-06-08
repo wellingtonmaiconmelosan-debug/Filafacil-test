@@ -65,7 +65,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* --- FORMS --- */
 .fi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;font-size:14px;color:var(--text);width:100%;margin-bottom:16px;outline:none;display:block;font-family:inherit;transition: border-color 0.2s;}
 .fi:focus{border-color:var(--teal); box-shadow: 0 0 10px rgba(0,200,192,0.1);}
-
 /* CORRIGE O FUNDO BRANCO DO PREENCHIMENTO AUTOMÁTICO DO NAVEGADOR */
 .fi:-webkit-autofill,
 .fi:-webkit-autofill:hover, 
@@ -134,10 +133,39 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .token-number.T { color: var(--text); text-shadow: none; }
 
 .token-patient {font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: capitalize;}
-.token-divider {height: 1px; background: rgba(255,255,255,0.08); margin: 25px 0; width: 100%;}
+.token-divider {height: 1px; background: rgba(255,255,255,0.08); margin: 20px 0; width: 100%;}
 .token-status {background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255,255,255,0.05); padding: 18px; border-radius: 14px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px;}
 .tok-waiting { color: var(--text); }
 .tok-calling { color: var(--green); font-weight: bold; background: var(--green-bg); border-color: var(--green); }
+
+/* CAIXAS DE POSIÇÃO */
+.pos-box { flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 6px; border-radius: 10px; text-align: center; display: flex; flex-direction: column; justify-content: center;}
+.pos-title { font-size: 10px; text-transform: uppercase; color: var(--text2); margin-bottom: 6px; font-weight: 700; letter-spacing: 0.5px;}
+.pos-num { font-size: 22px; font-weight: 800; color: #fff; line-height: 1; font-family: 'Syne', sans-serif;}
+.pos-sub { font-size: 11px; color: var(--text2); margin-top: 4px;}
+
+/* --- ESTILOS DO HISTÓRICO --- */
+.stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 10px; text-align: center; }
+.stat-num { font-size: 24px; font-weight: 800; font-family: 'Syne', sans-serif; line-height: 1; margin-bottom: 6px; }
+.stat-label { font-size: 9px; color: var(--text2); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+.stat-num.T { color: var(--teal); }
+.stat-num.E { color: var(--red); }
+.stat-num.U { color: var(--amber); }
+.stat-num.N { color: var(--green); }
+
+.h-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 12px; padding: 16px 16px 16px 20px; position: relative; overflow: hidden; }
+.h-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.h-card.E::before { background: var(--red); }
+.h-card.U::before { background: var(--amber); }
+.h-card.N::before { background: var(--green); }
+.h-card.T::before { background: var(--text2); }
+
+.h-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.h-name { font-size: 16px; font-weight: 700; color: #fff; }
+.h-age { font-size: 13px; color: var(--text2); font-weight: 400; margin-left: 4px;}
+.h-time { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+.h-sym { font-size: 14px; color: var(--text); margin-top: 12px; margin-bottom: 12px; }
+.h-obs { background: rgba(0,210,200,0.05); border: 1px solid rgba(0,210,200,0.15); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--teal); display: flex; align-items: flex-start; gap: 8px; }
 
 #loading-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--teal);font-weight:bold;font-family:Syne;gap:15px}
 </style>
@@ -164,17 +192,16 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   <div class="land-title">FilaFácil</div>
   <div class="land-desc">Gestão inteligente de atendimento</div>
   
-  <!-- BOTÃO PARA MOSTRAR QR CODE -->
+  <!-- BOTÃO E CONTAINER DO QR CODE -->
   <button onclick="toggleQR(this)" class="btn-outline" style="padding: 8px 16px; border-radius: 20px; font-size: 12px; width: auto; margin-bottom: 20px;">
       📷 Mostrar QR Code
   </button>
   
-  <!-- CONTAINER DO QR CODE (Oculto por padrão) -->
   <div id="qr-container" style="display: none; background: #fff; padding: 14px; border-radius: 18px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0, 200, 192, 0.2); animation: fadeUp 0.3s ease;">
       <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://wellingtonmaiconmelosan-debug.github.io/Filafacil-test/" alt="QR Code FilaFácil" style="display: block; width: 120px; height: 120px; border-radius: 8px;">
       <div style="text-align: center; color: #07101f; font-size: 11px; font-weight: 800; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Acesse o App</div>
   </div>
-
+  
   <div class="land-btns">
     
     <button class="land-btn" onclick="iniciarFluxoPaciente()">
@@ -337,14 +364,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
       <div class="chip"><span class="n" id="c-wait">0</span><span class="l">Fila</span></div>
       <button class="tb-exit" onclick="show('land')">Sair</button>
     </div>
+    
+    <!-- ABA DE HISTÓRICO ADICIONADA AQUI -->
     <div class="tabnav"><div class="tabnav-inner">
         <button class="tab on" id="tab0" onclick="goTab(0)">Painel Geral</button>
         <button class="tab" id="tab1" onclick="goTab(1)">+ Novo Paciente</button>
+        <button class="tab" id="tab2" onclick="goTab(2)">📄 Histórico</button>
     </div></div>
   </div>
   
   <div class="page-wrap">
     <div class="page on" id="p0"></div>
+    
     <div class="page" id="p1">
         <div style="font-weight:700; margin-bottom:16px; color:#fff">Adicionar Paciente Manualmente</div>
         <input id="m-nome" class="fi" placeholder="Nome do Paciente">
@@ -360,6 +391,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         
         <button class="btn btn-t" onclick="manualReg()" style="margin-top:10px;">Adicionar à Fila</button>
     </div>
+    
+    <!-- PÁGINA DO HISTÓRICO ADICIONADA AQUI -->
+    <div class="page" id="p2"></div>
   </div>
 </div>
 
@@ -392,7 +426,7 @@ function show(id){
     if(id==='pac-spec') setStep(1);
 }
 
-// FUNÇÃO PARA MOSTRAR/OCULTAR QR CODE
+// FUNÇÃO DO QR CODE
 function toggleQR(btn) {
     const qr = document.getElementById('qr-container');
     if (qr.style.display === 'none') {
@@ -488,8 +522,15 @@ async function showTok(p){
     
     const isUntriaged = p.priority === 'AGUARDANDO TRIAGEM';
     
-    let numSequential = p.id % 1000;
-    if(numSequential === 0) numSequential = 1000;
+    // CONTAGEM DA SENHA (ZERA TODO DIA)
+    const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
+    const { count, error } = await sb.from('queue')
+        .select('id', { count: 'exact', head: true })
+        .eq('doc_id', p.doc_id)
+        .gte('created_at', startOfDay.toISOString())
+        .lte('id', p.id);
+        
+    let numSequential = count || 1;
     
     const tokEl = document.getElementById('tok-id');
     const ptagEl = document.getElementById('tok-ptag');
@@ -514,12 +555,17 @@ async function showTok(p){
     }).subscribe();
 }
 
+/* POSIÇÃO DUPLA DO PACIENTE */
 async function trackPos(id, docId){
-    const {data, error} = await sb.from('queue').select('id, status, priority').eq('doc_id', docId).in('status', ['waiting', 'calling'])
-        .order('level', { ascending: true }).order('created_at', { ascending: true }).order('id', { ascending: true });
+    const {data, error} = await sb.from('queue').select('id, status, priority, kind')
+        .eq('doc_id', docId)
+        .in('status', ['waiting', 'calling'])
+        .order('level', { ascending: true }) 
+        .order('created_at', { ascending: true }) 
+        .order('id', { ascending: true });
 
     if(error) return;
-    const idx = data.findIndex(x => x.id === id);
+    
     const me = data.find(x => x.id === id);
     const el = document.getElementById('tok-pos');
     
@@ -528,16 +574,48 @@ async function trackPos(id, docId){
         if(pacChannel) { sb.removeChannel(pacChannel); pacChannel = null; } 
         return; 
     }
+
+    const idxGeral = data.findIndex(x => x.id === id);
     
+    const myKindData = data.filter(x => x.kind === me.kind);
+    const idxEstado = myKindData.findIndex(x => x.id === id);
+
     if (me.priority === 'AGUARDANDO TRIAGEM') {
         el.className = 'token-status tok-waiting';
-        el.innerHTML = '🩺 Aguarde o chamado para a sala de Triagem.';
+        el.innerHTML = `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:8px; width:100%;">
+                <div style="font-weight:600;">🩺 Aguarde chamado para Triagem</div>
+                <div style="font-size:12px; color:var(--text2); background:rgba(255,255,255,0.05); padding:6px 14px; border-radius:8px;">
+                    Sua posição na Triagem: <b style="color:#fff">${idxEstado + 1}º lugar</b>
+                </div>
+            </div>`;
     } else if(me.status === 'calling'){
         el.className = 'token-status tok-calling'; 
         el.innerHTML = '<div class="pulse"></div> É A SUA VEZ! VÁ AO CONSULTÓRIO.';
     } else {
         el.className = 'token-status tok-waiting';
-        el.innerHTML = idx === 0 ? '⏱️ Você é o próximo! Prepare-se.' : `⏱️ Existem <b>${idx}</b> ${idx===1?'pessoa':'pessoas'} aguardando o médico antes de você.`;
+        el.style.padding = '0';
+        el.style.background = 'transparent';
+        el.style.border = 'none';
+
+        if(idxGeral === 0) {
+            el.innerHTML = '<div style="background:rgba(0, 208, 132, 0.1); border:1px solid var(--green); padding:18px; border-radius:14px; width:100%; color:var(--green); font-weight:bold;">⏱️ Você é o próximo! Prepare-se.</div>';
+        } else {
+            el.innerHTML = `
+                <div style="display:flex; gap:10px; width:100%;">
+                    <div class="pos-box">
+                        <div class="pos-title">Fila Geral</div>
+                        <div class="pos-num">${idxGeral + 1}º</div>
+                        <div class="pos-sub">${idxGeral} na sua frente</div>
+                    </div>
+                    <div class="pos-box">
+                        <div class="pos-title">Fila (${me.priority})</div>
+                        <div class="pos-num">${idxEstado + 1}º</div>
+                        <div class="pos-sub">${idxEstado} na sua frente</div>
+                    </div>
+                </div>
+            `;
+        }
     }
 }
 
@@ -634,7 +712,11 @@ async function docLogin(){
     loadQueue();
     
     if(docChannel) sb.removeChannel(docChannel);
-    docChannel = sb.channel('doc-q').on('postgres_changes',{event:'*',schema:'public',table:'queue'},()=>loadQueue()).subscribe();
+    docChannel = sb.channel('doc-q').on('postgres_changes',{event:'*',schema:'public',table:'queue'},() => {
+        const docApp = document.getElementById('doc-app');
+        if(docApp.querySelector('#tab0').classList.contains('on')) loadQueue();
+        if(docApp.querySelector('#tab2').classList.contains('on')) loadHistory();
+    }).subscribe();
 }
 
 async function loadQueue(){
@@ -682,6 +764,88 @@ async function loadQueue(){
     document.getElementById('p0').innerHTML = html;
 }
 
+/* HISTÓRICO DE ATENDIMENTOS FINALIZADOS */
+async function loadHistory() {
+    if(!curDoc) return;
+    
+    // Filtro do dia atual
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const {data} = await sb.from('queue')
+        .select('*')
+        .eq('doc_id', curDoc.id)
+        .eq('status', 'done')
+        .gte('created_at', today.toISOString())
+        .order('created_at', { ascending: false });
+
+    const hist = data || [];
+    
+    // Contadores
+    const tHoje = hist.length;
+    const tEmerg = hist.filter(x => x.kind === 'E').length;
+    const tUrg = hist.filter(x => x.kind === 'U').length;
+    const tNorm = hist.filter(x => x.kind === 'N').length;
+
+    // Formatar Data
+    const days = ['DOMINGO','SEGUNDA-FEIRA','TERÇA-FEIRA','QUARTA-FEIRA','QUINTA-FEIRA','SEXTA-FEIRA','SÁBADO'];
+    const months = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+    const d = new Date();
+    const dateStr = `${days[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} DE ${months[d.getMonth()]} DE ${d.getFullYear()}`;
+
+    let html = `
+        <div style="font-size: 11px; color: var(--text2); font-weight: 700; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px;">Resumo de Hoje</div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px;">
+            <div class="stat-card">
+                <div class="stat-num T">${tHoje}</div>
+                <div class="stat-label">Total Hoje</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num E">${tEmerg}</div>
+                <div class="stat-label">Emergências</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num U">${tUrg}</div>
+                <div class="stat-label">Urgentes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num N">${tNorm}</div>
+                <div class="stat-label">Normais</div>
+            </div>
+        </div>
+
+        <div style="font-size: 11px; color: var(--text2); font-weight: 700; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+            ${dateStr} · ${tHoje} ATENDIMENTOS
+        </div>
+        <div>
+    `;
+
+    if(hist.length === 0) {
+        html += `<div style="text-align:center; padding: 30px; color: var(--text2); font-size: 13px; background: rgba(255,255,255,0.02); border-radius: var(--r);">Nenhum atendimento finalizado hoje.</div>`;
+    } else {
+        html += hist.map(item => {
+            const time = new Date(item.created_at).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+            const obsHtml = item.obs ? `<div class="h-obs">📄 Obs: ${item.obs}</div>` : '';
+            return `
+            <div class="h-card ${item.kind}">
+                <div class="h-head">
+                    <div>
+                        <span class="h-name">${item.name}</span> <span class="h-age">(${item.age} anos)</span>
+                    </div>
+                    <div class="h-time">🕑 ${time}</div>
+                </div>
+                <span class="ptag ${item.kind}" style="display:inline-block;">${item.priority}</span>
+                <div class="h-sym">${item.sym || 'Sem descrição'}</div>
+                ${obsHtml}
+            </div>
+            `;
+        }).join('');
+    }
+
+    html += `</div>`;
+    document.getElementById('p2').innerHTML = html;
+}
+
 async function callNext(){ 
     if(!myQueue.length) return;
     const {error} = await sb.from('queue').update({status:'calling'}).eq('id', myQueue[0].id); 
@@ -707,7 +871,8 @@ async function finish(id){
     docApp.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('on', idx === 0));
     docApp.querySelectorAll('.page').forEach((p,idx) => p.classList.toggle('on', idx === 0));
 
-    setTimeout(() => loadQueue(), 300);
+    // Carrega Painel Geral e Histórico
+    setTimeout(() => { loadQueue(); loadHistory(); }, 300);
 }
 
 function setTriageDoc(letra) {
@@ -743,6 +908,7 @@ function goTab(i){
     docApp.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('on', idx===i));
     docApp.querySelectorAll('.page').forEach((p,idx)=>p.classList.toggle('on', idx===i));
     if(i===0) loadQueue();
+    if(i===2) loadHistory(); // Carrega histórico ao clicar na aba 2
 }
 
 window.onload=()=>{ renderSpecs(); setTimeout(()=> { document.getElementById('loading-screen').style.display='none'; show('land'); }, 800); };
